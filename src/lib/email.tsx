@@ -29,9 +29,7 @@ export async function sendEmail(
     typeof body.html === "string";
 
   if ("provider" in config && config.provider === "sequenzy") {
-    const html = isHtmlObject
-      ? body.html
-      : renderToStaticMarkup(<>{body}</>);
+    const html = isHtmlObject ? body.html : renderToStaticMarkup(<>{body}</>);
     await sendViaSequenzy(
       {
         from: `${DEFAULT_SENDER_NAME} <${config.from}>`,

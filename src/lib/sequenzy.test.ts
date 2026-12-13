@@ -35,9 +35,9 @@ describe("sendViaSequenzy", () => {
       "https://api.sequenzy.com/api/v1/transactional/send",
     );
     expect(capturedInit?.method).toBe("POST");
-    expect((capturedInit?.headers as Record<string, string>).Authorization).toBe(
-      "Bearer sq_test_key",
-    );
+    expect(
+      (capturedInit?.headers as Record<string, string>).Authorization,
+    ).toBe("Bearer sq_test_key");
     expect(JSON.parse(String(capturedInit?.body))).toEqual({
       to: "user@example.com",
       from: "App <noreply@example.com>",

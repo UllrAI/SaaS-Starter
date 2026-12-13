@@ -36,10 +36,22 @@ export function validateIntegrationEnv(features, values) {
   }
 
   if (features.emailAuth) {
-    requireIntegrationValues("Email authentication", values, [
-      "RESEND_API_KEY",
-      "RESEND_EMAIL_FROM",
-    ]);
+    const provider =
+      values.EMAIL_PROVIDER ??
+      (values.SEQUENZY_API_KEY && !values.RESEND_API_KEY
+        ? "sequenzy"
+        : "resend");
+    if (provider === "sequenzy") {
+      requireIntegrationValues("Email authentication", values, [
+        "SEQUENZY_API_KEY",
+        "SEQUENZY_EMAIL_FROM",
+      ]);
+    } else {
+      requireIntegrationValues("Email authentication", values, [
+        "RESEND_API_KEY",
+        "RESEND_EMAIL_FROM",
+      ]);
+    }
   } else if (
     !oauthPairs.some(([, clientId, clientSecret]) => clientId && clientSecret)
   ) {

@@ -77,8 +77,12 @@ const env = createEnv({
       ),
 
     // API keys
+    EMAIL_PROVIDER: z.enum(["resend", "sequenzy"]).optional(),
     RESEND_API_KEY: optionalCredentialSchema,
     RESEND_EMAIL_FROM: z.string().email().optional(),
+    SEQUENZY_API_KEY: optionalCredentialSchema,
+    SEQUENZY_EMAIL_FROM: z.string().email().optional(),
+    SEQUENZY_API_URL: z.string().url().optional(),
 
     // Cloudflare R2 Storage
     R2_ENDPOINT: z.string().url().optional(),
@@ -201,8 +205,12 @@ const env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
 
     // API keys
+    EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_EMAIL_FROM: process.env.RESEND_EMAIL_FROM,
+    SEQUENZY_API_KEY: process.env.SEQUENZY_API_KEY,
+    SEQUENZY_EMAIL_FROM: process.env.SEQUENZY_EMAIL_FROM,
+    SEQUENZY_API_URL: process.env.SEQUENZY_API_URL,
 
     // Cloudflare R2 Storage
     R2_ENDPOINT: process.env.R2_ENDPOINT,

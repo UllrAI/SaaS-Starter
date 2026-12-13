@@ -22,6 +22,19 @@ export function getEmailConfig() {
     throw new IntegrationDisabledError("emailAuth");
   }
 
+  const provider =
+    env.EMAIL_PROVIDER ??
+    (env.SEQUENZY_API_KEY && !env.RESEND_API_KEY ? "sequenzy" : "resend");
+
+  if (provider === "sequenzy") {
+    return {
+      provider: "sequenzy" as const,
+      apiKey: requireValue(env.SEQUENZY_API_KEY, "SEQUENZY_API_KEY"),
+      from: requireValue(env.SEQUENZY_EMAIL_FROM, "SEQUENZY_EMAIL_FROM"),
+      apiUrl: env.SEQUENZY_API_URL,
+    };
+  }
+
   return {
     apiKey: requireValue(env.RESEND_API_KEY, "RESEND_API_KEY"),
     from: requireValue(env.RESEND_EMAIL_FROM, "RESEND_EMAIL_FROM"),

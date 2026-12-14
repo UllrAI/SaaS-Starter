@@ -76,6 +76,9 @@ importers:
       "@hookform/resolvers":
         specifier: ^5.4.0
         version: 5.4.0(react-hook-form@7.76.1(react@19.2.6))
+      "@mockatoo/connect-better-auth":
+        specifier: ^0.3.4
+        version: 0.3.4(better-auth@1.7.14(1095d907297ae22dcd2b9b62a56dfa2e))
       "@shadcn/react":
         specifier: ^0.3.0
         version: 0.3.0(@types/react@19.2.15)(react@19.2.6)
@@ -2135,6 +2138,14 @@ packages:
       {
         integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==,
       }
+
+  "@mockatoo/connect-better-auth@0.3.4":
+    resolution:
+      {
+        integrity: sha512-2g7eBudKwuuX9fmozjTm7J4IEXVXv9Bsib/qIDbfCkJsB/7iN7kkMnOUEuO3UoeWZbRKexLixXUQIIaM1KT+6A==,
+      }
+    peerDependencies:
+      better-auth: ^1.4.15
 
   "@modelcontextprotocol/core@2.4.0":
     resolution:
@@ -11747,6 +11758,10 @@ packages:
       }
 
 snapshots:
+  "@mockatoo/connect-better-auth@0.3.4(better-auth@1.7.14(1095d907297ae22dcd2b9b62a56dfa2e))":
+    dependencies:
+      better-auth: 1.7.14(1095d907297ae22dcd2b9b62a56dfa2e)
+
   "@adobe/css-tools@4.4.4": {}
 
   "@ai-sdk/gateway@4.0.62(zod@4.6.7)":

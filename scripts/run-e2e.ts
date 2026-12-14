@@ -42,6 +42,7 @@ async function main(): Promise<void> {
     E2E_DATABASE_URL: e2e.databaseUrl,
     E2E_BASE_URL: origin,
     NEXT_PUBLIC_APP_URL: origin,
+    PLAYWRIGHT: "true",
   };
   const buildEnv = { ...sharedEnv, DATABASE_URL: e2e.databaseUrl };
 

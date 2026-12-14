@@ -50,10 +50,14 @@ describe("social provider configuration", () => {
     mockEnv.GOOGLE_CLIENT_SECRET = "google-secret";
     mockEnv.GITHUB_CLIENT_ID = "github-id";
 
-    expect(getAvailableSocialProviders()).toEqual(["google"]);
+    expect(getAvailableSocialProviders()).toEqual(["google", "linkedin"]);
   });
 
-  it("returns no provider when credentials are absent", () => {
-    expect(getAvailableSocialProviders()).toEqual([]);
+  it("returns mock providers when credentials are absent outside production", () => {
+    expect(getAvailableSocialProviders()).toEqual([
+      "google",
+      "github",
+      "linkedin",
+    ]);
   });
 });

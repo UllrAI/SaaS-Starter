@@ -32,10 +32,15 @@ export const providerConfigs: {
  * This function checks which social login providers have both CLIENT_ID and CLIENT_SECRET configured
  */
 export function getAvailableSocialProviders(): SocialProvider[] {
+  const useMockSocialProviders =
+    process.env.NODE_ENV !== "production" || process.env.PLAYWRIGHT === "true";
+
   return providerConfigs
-    .filter(
-      ({ clientIdKey, clientSecretKey }) =>
-        env[clientIdKey] && env[clientSecretKey],
-    )
+    .filter(({ clientIdKey, clientSecretKey }) => {
+      const configured = env[clientIdKey] && env[clientSecretKey];
+      const mockConfigured =
+        useMockSocialProviders && !env[clientIdKey] && !env[clientSecretKey];
+      return configured || mockConfigured;
+    })
     .map(({ name }) => name);
 }

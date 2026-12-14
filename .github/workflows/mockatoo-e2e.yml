@@ -1,0 +1,71 @@
+name: Mockatoo social sign-in
+
+on:
+  push:
+    branches:
+      - main
+      - "mockatoo-*"
+  pull_request:
+    paths:
+      - "src/lib/auth/server.ts"
+      - "e2e/social-signin.spec.ts"
+      - ".github/workflows/mockatoo-e2e.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_DB: saas_e2e
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d saas_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BETTER_AUTH_SECRET: ci-only-secret-at-least-32-characters
+      RESEND_API_KEY: re_ci_placeholder
+      RESEND_EMAIL_FROM: noreply@example.com
+      R2_ENDPOINT: https://example.r2.cloudflarestorage.com
+      R2_ACCESS_KEY_ID: ci-placeholder
+      R2_SECRET_ACCESS_KEY: ci-placeholder
+      R2_BUCKET_NAME: ci-placeholder
+      UPLOAD_CLEANUP_SECRET: ci-only-upload-cleanup-secret-32-chars
+      STRIPE_SECRET_KEY: sk_test_ci_placeholder
+      STRIPE_ENVIRONMENT: test_mode
+      STRIPE_WEBHOOK_SECRET: whsec_ci_placeholder
+      LLM_API_KEY: ci-placeholder-llm-key
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/saas_e2e
+      E2E_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/saas_e2e
+      MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+      MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.23.4
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Explain credential-free mode
+        run: |
+          if [ -z "$MOCKATOO_TEST_EMAIL" ] || [ -z "$MOCKATOO_TEST_PASSWORD" ]; then
+            echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not configured; the full social sign-in test will skip."
+          fi
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

@@ -1,5 +1,10 @@
 import { betterAuth } from "better-auth";
 import { admin, magicLink } from "better-auth/plugins";
+import {
+  mockGitHub,
+  mockGoogle,
+  mockLinkedIn,
+} from "@mockatoo/connect-better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import * as tables from "@/database/tables";
 import env from "@/env";
@@ -13,12 +18,14 @@ import { providerConfigs } from "./providers";
 import { authSchema } from "@/schemas/auth.schema";
 
 // Dynamically build social providers based on environment variables
+const useMockSocialProviders =
+  process.env.NODE_ENV !== "production" || process.env.PLAYWRIGHT === "true";
 const socialProviders: Record<
   string,
   { clientId: string; clientSecret: string }
 > = {};
 
-// Build social providers object based on available environment variables using unified configuration
+// Build social providers object based on available environment variables using unified configuration.
 providerConfigs.forEach(({ name, clientIdKey, clientSecretKey }) => {
   const clientId = env[clientIdKey];
   const clientSecret = env[clientSecretKey];
@@ -28,8 +35,33 @@ providerConfigs.forEach(({ name, clientIdKey, clientSecretKey }) => {
       clientId: clientId as string,
       clientSecret: clientSecret as string,
     };
+  } else if (useMockSocialProviders && !clientId && !clientSecret) {
+    socialProviders[name] = {
+      clientId: "mockatoo",
+      clientSecret: "mockatoo-secret",
+    };
   }
 });
+
+const mockPlugins = !useMockSocialProviders
+  ? []
+  : [
+      ...(socialProviders.google &&
+      !env.GOOGLE_CLIENT_ID &&
+      !env.GOOGLE_CLIENT_SECRET
+        ? [mockGoogle(socialProviders.google)]
+        : []),
+      ...(socialProviders.github &&
+      !env.GITHUB_CLIENT_ID &&
+      !env.GITHUB_CLIENT_SECRET
+        ? [mockGitHub(socialProviders.github)]
+        : []),
+      ...(socialProviders.linkedin &&
+      !env.LINKEDIN_CLIENT_ID &&
+      !env.LINKEDIN_CLIENT_SECRET
+        ? [mockLinkedIn(socialProviders.linkedin)]
+        : []),
+    ];
 
 export const auth = betterAuth({
   appName: APP_NAME,
@@ -74,6 +106,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    ...mockPlugins,
     ...(SITE_CONFIG.features.emailAuth
       ? [
           magicLink({
